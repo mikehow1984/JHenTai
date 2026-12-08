@@ -1,0 +1,32 @@
+name: Build iOS (unsigned)
+
+on:
+  push:
+    branches: [fix-form-post-content-type]
+  workflow_dispatch:
+
+jobs:
+  ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.44.8
+          channel: master
+          cache: true
+      - run: flutter pub get
+      - run: flutter build ios -t lib/src/main.dart --release --no-codesign
+      - run: |
+          sh thin-payload.sh build/ios/iphoneos/*.app
+          cd build
+          mkdir -p Payload
+          mv ios/iphoneos/*.app Payload
+          zip -9 -r JHenTai.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: JHenTai-ipa
+          path: build/JHenTai.ipa
