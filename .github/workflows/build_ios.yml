@@ -2,7 +2,7 @@ name: Build iOS (unsigned)
 
 on:
   push:
-    branches: [fix-form-post-content-type]
+    branches: [ios-build]
   workflow_dispatch:
 
 jobs:
